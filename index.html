@@ -27,7 +27,7 @@
   table.all th { border-top: none; color: #555; font-size: 12px; font-weight: 600; }
   table.all tr.soldout { opacity: .45; }
   table.all tr.next-row td { background: #f2f2f2; }
-  .buy-link { color: #000; font-weight: 700; white-space: nowrap; }
+  table.all tr.clickable { cursor: pointer; }
   .card { background: #fff; color: #000; border: 3px solid #fff; border-radius: 14px; overflow: hidden; margin: 0 0 16px; }
   .still-wrap { position: relative; aspect-ratio: 32 / 10; }
   .still-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
@@ -85,6 +85,7 @@ function dateLabel(iso) {
 }
 const showStamp = s => `${s.date} ${s.time}`;
 const priceLabel = s => s.price != null ? `HK$${s.price}` : '';
+const seatLabel = s => String(s.seatLabel ?? '').replace(/^座位/, '');
 
 function schedulePanel(heading, dateISO, shows, now, nextKey) {
   const rows = shows.filter(s => s.date === dateISO);
@@ -111,18 +112,16 @@ function allTable(upcoming, nextKey) {
   let inner = '<h2>全部場次表</h2>';
   if (!upcoming.length) return `<section class="panel">${inner}<div class="empty">暫時未有場次</div></section>`;
   inner += `<table class="all"><thead><tr>
-    <th>日期</th><th>時間</th><th>戲院</th><th>票價</th><th>座位</th><th></th>
+    <th>日期</th><th>時間</th><th>戲院</th><th>票價</th><th>座位</th>
     </tr></thead><tbody>` + upcoming.map(s => {
       const isNext = showStamp(s) + s.cinema === nextKey;
-      const buy = s.soldOut ? '滿座'
-        : (s.ticketUrl ? `<a class="buy-link" href="${esc(s.ticketUrl)}" target="_blank" rel="noopener">買飛</a>` : '');
-      return `<tr class="${s.soldOut ? 'soldout' : ''}${isNext ? ' next-row' : ''}">
+      const clickable = !s.soldOut && s.ticketUrl;
+      return `<tr class="${s.soldOut ? 'soldout' : ''}${isNext ? ' next-row' : ''}${clickable ? ' clickable' : ''}"${clickable ? ` data-ticket="${esc(s.ticketUrl)}"` : ''}>
         <td>${dateLabel(s.date)}${isNext ? '<br><span class="next-badge">下一場</span>' : ''}</td>
         <td><strong>${esc(s.time)}</strong></td>
         <td>${esc(s.cinema)}<br><span style="color:#555">${esc(s.house)}</span></td>
         <td>${priceLabel(s)}</td>
-        <td>${esc(s.seatLabel)}</td>
-        <td>${buy}</td></tr>`;
+        <td>${esc(seatLabel(s))}</td></tr>`;
     }).join('') + '</tbody></table>';
   return `<section class="panel">${inner}</section>`;
 }
@@ -130,7 +129,7 @@ function allTable(upcoming, nextKey) {
 function card(s, now) {
   const rel = s.date === now.date ? '今日 ' : (s.date === addDays(now.date, 1) ? '聽日 ' : '');
   const sale = s.soldOut ? `滿座 · ${priceLabel(s)}`
-    : `售票中 · ${priceLabel(s)}${s.seatLabel ? ' · ' + esc(s.seatLabel) : ''}`;
+    : `售票中 · ${priceLabel(s)}${seatLabel(s) ? ' · ' + esc(seatLabel(s)) : ''}`;
   const buy = s.soldOut
     ? '<span class="buy-btn disabled">滿座</span>'
     : (s.ticketUrl ? `<a class="buy-btn" href="${esc(s.ticketUrl)}" target="_blank" rel="noopener">買飛</a>` : '');
@@ -173,6 +172,10 @@ async function main() {
     allTable(upcoming, nextKey) +
     (upcoming.length ? upcoming.map(s => card(s, now)).join('')
                      : '<section class="panel"><div class="empty">暫時未有嚟緊嘅場次</div></section>');
+
+  document.querySelectorAll('tr.clickable').forEach(row => {
+    row.addEventListener('click', () => window.open(row.dataset.ticket, '_blank', 'noopener'));
+  });
 
   const cinemas = new Set(upcoming.map(s => s.cinema)).size;
   document.getElementById('footer').innerHTML =
