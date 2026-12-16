@@ -1,7 +1,7 @@
 // 每日更新《快要到達家了》全港場次：抓 WMOOV 全港場次表，寫入 data.json。
 // 用法：node scripts/update.mjs [--dry-run] [--days 15]
 // 抓取或解析失敗時 exit non-zero，舊 data.json 原封不動（唔會寫入空資料）。
-import { writeFileSync, renameSync } from 'node:fs';
+import { writeFileSync, renameSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -158,6 +158,17 @@ async function main() {
     console.log(`\n[dry-run] 共 ${shows.length} 場，唔寫檔。`);
     console.log(JSON.stringify(shows, null, 2));
     return;
+  }
+  // 每5分鐘跑一次：場次冇變就唔寫檔，免得 data.json（同 commit）每5分鐘郁一次。
+  // updatedAt 即係場次最後有變嘅時間。
+  if (existsSync(DATA_PATH)) {
+    try {
+      const old = JSON.parse(readFileSync(DATA_PATH, 'utf8'));
+      if (JSON.stringify(old.shows) === JSON.stringify(shows)) {
+        console.log(`場次冇變（${shows.length} 場），唔寫檔。`);
+        return;
+      }
+    } catch { /* 舊檔讀唔到就照寫新嘅 */ }
   }
   const tmp = DATA_PATH + '.tmp';
   writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n');
