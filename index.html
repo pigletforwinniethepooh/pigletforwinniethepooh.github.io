@@ -207,17 +207,42 @@ function parseDay(html, dateISO, todayISO) {
   }
   return shows;
 }
+// WMOOV 冇 CORS header，github.io 直接 fetch 會被瀏覽器擋；
+// 直連失敗就依次試公開 CORS proxy，全部失敗先用返 data.json。
+const FETCH_ROUTES = [
+  { name: 'direct', timeout: 6000, url: u => u },
+  { name: 'allorigins', timeout: 12000, url: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+  { name: 'codetabs', timeout: 12000, url: u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u) },
+];
+async function fetchDayShows(dateISO, today) {
+  const target = `https://wmoov.com/movie/showtimes/${MOVIE_ID}?date=${dateISO}`;
+  let lastErr;
+  for (const route of FETCH_ROUTES) {
+    try {
+      const res = await fetch(route.url(target), {
+        cache: 'no-store',
+        signal: AbortSignal.timeout ? AbortSignal.timeout(route.timeout) : undefined,
+      });
+      if (!res.ok) throw new Error(route.name + ' HTTP ' + res.status);
+      // parseDay 會驗證「快要到達家了」同「上映場次」標記，proxy 俾垃圾內容會 throw，試下一條路線
+      return parseDay(await res.text(), dateISO, today);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error(dateISO + ': 全部路線失敗');
+}
 async function fetchLiveShows() {
   const today = todayHKT();
   const dates = Array.from({ length: 15 }, (_, i) => addDays(today, i));
-  const perDay = await Promise.all(dates.map(async dateISO => {
-    const res = await fetch(`https://wmoov.com/movie/showtimes/${MOVIE_ID}?date=${dateISO}`, {
-      cache: 'no-store',
-      signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
-    });
-    if (!res.ok) throw new Error(dateISO + ': HTTP ' + res.status);
-    return parseDay(await res.text(), dateISO, today);
-  }));
+  // 有限並發（codetabs 有每秒請求上限），唔好 15 日一齊轟
+  const perDay = new Array(dates.length);
+  let next = 0;
+  async function worker() {
+    while (next < dates.length) {
+      const i = next++;
+      perDay[i] = await fetchDayShows(dates[i], today);
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker));
   const seen = new Set();
   const shows = perDay.flat().filter(s => {
     const k = `${s.date} ${s.time} ${s.cinema} ${s.house} ${s.ticketUrl || ''}`;
