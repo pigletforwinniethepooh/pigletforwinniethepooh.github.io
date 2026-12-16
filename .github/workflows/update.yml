@@ -1,16 +1,17 @@
-name: 每日更新場次
+name: 每5分鐘更新場次
 
 on:
   schedule:
-    # HKT 09:00 / 10:00 / 12:00 / 14:00 = UTC 01:00 / 02:00 / 04:00 / 06:00
-    - cron: '0 1 * * *'
-    - cron: '0 2 * * *'
-    - cron: '0 4 * * *'
-    - cron: '0 6 * * *'
+    # 每5分鐘（GitHub 排程最密就係5分鐘；繁忙時可能遲幾分鐘，甚至跳過一次）
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-showtimes
+  cancel-in-progress: false
 
 jobs:
   update:
