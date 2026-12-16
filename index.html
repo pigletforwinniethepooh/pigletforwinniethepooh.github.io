@@ -181,7 +181,7 @@ async function main() {
   const cinemas = new Set(upcoming.map(s => s.cinema)).size;
   document.getElementById('footer').innerHTML =
     `全港 ${cinemas} 間戲院 · 共 ${upcoming.length} 場<br>` +
-    `資料來源：<a href="https://wmoov.com/movie/showtimes/74083" target="_blank" rel="noopener">WMOOV 香港電影場次</a>，每日9:00、10:00、12:00、14:00更新<br>` +
+    `資料來源：<a href="https://wmoov.com/movie/showtimes/74083" target="_blank" rel="noopener">WMOOV 香港電影場次</a>，每5分鐘更新<br>` +
     (data.updatedAt ? `最後更新：${esc(data.updatedAt.replace('T', ' ').slice(0, 16))}<br>` : '') +
     '票價同座位情況以官方售票頁為準。';
 }
