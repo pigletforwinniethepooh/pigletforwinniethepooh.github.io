@@ -137,21 +137,125 @@ document.getElementById('film-btn').addEventListener('click', () => {
   btn.setAttribute('aria-expanded', String(open));
 });
 
-async function main() {
-  const res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
-  if (!res.ok) throw new Error('data.json ' + res.status);
-  const data = await res.json();
-  if (data.updatedAt) document.getElementById('updated').textContent = updatedLabel(data.updatedAt);
-
-  const now = nowHKT();
-  const upcoming = [...data.shows]
-    .sort((a, b) => showStamp(a).localeCompare(showStamp(b)))
-    .filter(s => showStamp(s) > now);
-
-  render(upcoming);
+// ---- 打開即抓 WMOOV 最新場次（解析邏輯同 scripts/update.mjs 一致）----
+const MOVIE_ID = 74083;
+const RELEASE_DATE = '2026-12-18';
+const CINEMAS = [
+  { match: /高先/, cinema: '高先電影院', cinemaTag: '高先', area: '堅尼地城', address: '堅尼地城吉席街二號' },
+  { match: /百老匯\s*電影中心|電影中心/, cinema: '百老匯電影中心', cinemaTag: '電影中心', area: '油麻地', address: '九龍油麻地眾坊街3號駿發花園' },
+];
+const SHARING = {
+  '2026-12-17 19:20 高先電影院': '姜雯潔',
+  '2026-12-18 21:30 高先電影院': '文念中、姜雯潔',
+  '2026-12-19 19:00 高先電影院': '姜雯潔、李維怡、葉曉文',
+  '2026-12-20 15:00 高先電影院': '姜雯潔',
+};
+const decodeHtml = s => s
+  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+const stripTags = s => decodeHtml(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+function todayHKT() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
+}
+function addDays(iso, n) {
+  const d = new Date(iso + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function parseDay(html, dateISO, todayISO) {
+  if (!html.includes('快要到達家了') || !html.includes('上映場次')) {
+    throw new Error(dateISO + ': 頁面唔似場次表');
+  }
+  const shows = [];
+  const rows = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  for (const row of rows) {
+    const stamp = row.match(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})\d{2}/);
+    if (!stamp) continue;
+    const date = `${stamp[1]}-${stamp[2]}-${stamp[3]}`;
+    if (date !== dateISO) continue;
+    const time = `${stamp[4]}:${stamp[5]}`;
+    const text = stripTags(row);
+    const firstLink = row.match(/<a[^>]*>([\s\S]*?)<\/a>/i);
+    const rawCinema = firstLink ? stripTags(firstLink[1]) : '';
+    if (!rawCinema) continue;
+    const known = CINEMAS.find(c => c.match.test(rawCinema));
+    const cinema = known ? known.cinema : rawCinema.replace(/\s+/g, ' ').trim();
+    const cinemaTag = known ? known.cinemaTag : cinema;
+    const area = known ? known.area : '';
+    const address = known ? known.address : '';
+    const houseM = text.match(/(\d+)\s*院/);
+    const house = houseM ? `${houseM[1]}院` : '';
+    const priceM = text.match(/\$\s*(\d+)/);
+    const price = priceM ? parseInt(priceM[1], 10) : null;
+    const seatM = text.match(/(大量|一般|小量|極小|滿座)/);
+    const seat = seatM ? seatM[1] : '';
+    const soldOut = seat === '滿座';
+    const seatLabel = soldOut ? '滿座' : (seat ? `座位${seat}` : '');
+    const hrefs = [...row.matchAll(/href\s*=\s*"([^"]+)"/gi)].map(m => decodeHtml(m[1]));
+    let ticketUrl = hrefs.find(h => {
+      try { return !/(^|\.)wmoov\.com$/.test(new URL(h).hostname); } catch { return false; }
+    }) || null;
+    if (ticketUrl) {
+      const u = new URL(ticketUrl);
+      u.searchParams.delete('utm_source');
+      ticketUrl = u.toString();
+    }
+    const status = date < RELEASE_DATE ? '優先場'
+      : (todayISO < RELEASE_DATE ? '預售中' : '售票中');
+    const sharing = SHARING[`${date} ${time} ${cinema}`] || '';
+    shows.push({ date, time, cinema, cinemaTag, area, address, house, price, seatLabel, soldOut, status, sharing, ticketUrl });
+  }
+  return shows;
+}
+async function fetchLiveShows() {
+  const today = todayHKT();
+  const dates = Array.from({ length: 15 }, (_, i) => addDays(today, i));
+  const perDay = await Promise.all(dates.map(async dateISO => {
+    const res = await fetch(`https://wmoov.com/movie/showtimes/${MOVIE_ID}?date=${dateISO}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+    });
+    if (!res.ok) throw new Error(dateISO + ': HTTP ' + res.status);
+    return parseDay(await res.text(), dateISO, today);
+  }));
+  const seen = new Set();
+  const shows = perDay.flat().filter(s => {
+    const k = `${s.date} ${s.time} ${s.cinema} ${s.house} ${s.ticketUrl || ''}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).sort((a, b) => showStamp(a).localeCompare(showStamp(b)));
+  if (!shows.length) throw new Error('抓到 0 場');
+  return shows;
 }
 
-main().catch(() => { document.getElementById('error').style.display = 'block'; });
+function renderShows(shows, updatedAt) {
+  if (updatedAt) document.getElementById('updated').textContent = updatedLabel(updatedAt);
+  const now = nowHKT();
+  render([...shows]
+    .sort((a, b) => showStamp(a).localeCompare(showStamp(b)))
+    .filter(s => showStamp(s) > now));
+}
+
+async function main() {
+  // 先出 data.json（快），再抓 WMOOV 最新；抓唔到就保留 data.json，時間唔造假
+  let fallbackOk = false;
+  try {
+    const res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('data.json ' + res.status);
+    const data = await res.json();
+    renderShows(data.shows, data.updatedAt);
+    fallbackOk = true;
+  } catch { /* 等 live 抓取結果 */ }
+  try {
+    const live = await fetchLiveShows();
+    renderShows(live, new Date().toISOString());
+  } catch {
+    if (!fallbackOk) document.getElementById('error').style.display = 'block';
+  }
+}
+
+main();
 </script>
 </body>
 </html>
