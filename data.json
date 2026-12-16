@@ -1,7 +1,7 @@
 {
   "title": "快要到達家了",
   "englishTitle": "Almost Home",
-  "updatedAt": "2026-12-16T20:44:30+08:00",
+  "updatedAt": "2026-12-16T20:56:32+08:00",
   "source": "WMOOV 香港電影場次 (https://wmoov.com/movie/showtimes/74083)",
   "shows": [
     {
@@ -16,6 +16,7 @@
       "seatLabel": "座位小量",
       "soldOut": false,
       "status": "優先場",
+      "sharing": "姜雯潔",
       "ticketUrl": "https://ticket.movie6.com/gsc/09a16787-5036-4d6e-a4ad-15b22d530f3a/none/seat"
     },
     {
@@ -30,6 +31,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://www.cinema.com.hk/hk/show/202827"
     },
     {
@@ -44,6 +46,7 @@
       "seatLabel": "座位極小",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "文念中、姜雯潔",
       "ticketUrl": "https://ticket.movie6.com/gsc/f401c85a-050e-40ef-a712-8a0021a1b9b6/none/seat"
     },
     {
@@ -58,6 +61,7 @@
       "seatLabel": "座位極小",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "姜雯潔、李維怡、葉曉文",
       "ticketUrl": "https://ticket.movie6.com/gsc/2c7a67b5-d818-4a1f-8eb6-b832ec2b21e1/none/seat"
     },
     {
@@ -72,6 +76,7 @@
       "seatLabel": "滿座",
       "soldOut": true,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/36c2541e-c5fb-4fa9-9dfe-fcc35312f2e2/none/seat"
     },
     {
@@ -86,6 +91,7 @@
       "seatLabel": "座位極小",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "姜雯潔",
       "ticketUrl": "https://ticket.movie6.com/gsc/b4f72fb7-1b03-42ea-9245-faa8e694aaf9/none/seat"
     },
     {
@@ -100,6 +106,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/6ddabc82-b91d-4c7a-b245-b3bf07d5422d/none/seat"
     },
     {
@@ -114,6 +121,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/e5ca59e9-d01b-4632-987e-4d7a23f188ed/none/seat"
     },
     {
@@ -128,6 +136,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/a23b6f09-c767-4446-a004-958cdc247ed4/none/seat"
     },
     {
@@ -142,6 +151,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/cd953e9b-fa2a-4483-9700-c82eba3cf1f6/none/seat"
     },
     {
@@ -156,6 +166,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/0b9199b8-df04-4c88-b982-995dd5207df2/none/seat"
     },
     {
@@ -170,6 +181,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/b807a281-a318-4599-b4ca-d2e0ad65198a/none/seat"
     },
     {
@@ -184,6 +196,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/647116a2-42b6-4018-86c7-770f97250582/none/seat"
     },
     {
@@ -198,6 +211,7 @@
       "seatLabel": "座位大量",
       "soldOut": false,
       "status": "預售中",
+      "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/1b93f4f7-af04-48f6-849c-35f73744f4bb/none/seat"
     }
   ]

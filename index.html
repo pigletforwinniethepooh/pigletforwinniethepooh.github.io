@@ -97,7 +97,7 @@ function schedulePanel(heading, dateISO, shows, now, nextKey) {
       const past = showStamp(s) <= now.stamp;
       const isNext = showStamp(s) + s.cinema === nextKey;
       const content = `<span class="time">${esc(s.time)}</span>
-        <span class="where">${esc(s.cinema)}${isNext ? ' <span class="next-badge">下一場</span>' : ''}${s.soldOut ? '（滿座）' : ''}</span>
+        <span class="where">${esc(s.cinema)}${s.sharing ? '（分享場）' : ''}${isNext ? ' <span class="next-badge">下一場</span>' : ''}${s.soldOut ? '（滿座）' : ''}</span>
         <span class="meta">${esc(s.house)} · ${priceLabel(s)}</span>`;
       const cls = 'sched-row' + (past ? ' past' : '');
       return (!past && !s.soldOut && s.ticketUrl)
@@ -119,7 +119,7 @@ function allTable(upcoming, nextKey) {
       return `<tr class="${s.soldOut ? 'soldout' : ''}${isNext ? ' next-row' : ''}${clickable ? ' clickable' : ''}"${clickable ? ` data-ticket="${esc(s.ticketUrl)}"` : ''}>
         <td>${dateLabel(s.date)}${isNext ? '<br><span class="next-badge">下一場</span>' : ''}</td>
         <td><strong>${esc(s.time)}</strong></td>
-        <td>${esc(s.cinema)}<br><span style="color:#555">${esc(s.house)}</span></td>
+        <td>${esc(s.cinema)}<br><span style="color:#555">${esc(s.house)}</span>${s.sharing ? `<br><strong>分享場</strong><br><span style="color:#555">${esc(s.sharing)}</span>` : ''}</td>
         <td>${priceLabel(s)}</td>
         <td>${esc(seatLabel(s))}</td></tr>`;
     }).join('') + '</tbody></table>';
@@ -136,13 +136,14 @@ function card(s, now) {
   return `<article class="card">
     <div class="still-wrap">
       <img src="still.jpg" alt="《快要到達家了》電影劇照">
-      <div class="tags"><span class="tag">${esc(s.cinemaTag || s.cinema)}</span><span class="tag">${s.soldOut ? '滿座' : esc(s.status)}</span></div>
+      <div class="tags"><span class="tag">${esc(s.cinemaTag || s.cinema)}</span><span class="tag">${s.soldOut ? '滿座' : esc(s.status)}</span>${s.sharing ? '<span class="tag">分享場</span>' : ''}</div>
     </div>
     <div class="card-body">
       <h3>${dateLabel(s.date)} ${esc(s.time)}</h3>
       <p class="line">📅 幾時：${rel}${dateLabel(s.date)} ${esc(s.time)} · ${esc(s.house)} · 2D</p>
       <p class="line">📍 邊度：${esc(s.cinema)}${s.area ? ' · ' + esc(s.area) : ''}</p>
       <p class="line">🎟️ 賣飛：${sale}</p>
+      ${s.sharing ? `<p class="line">🎤 分享：映後分享 · ${esc(s.sharing)}</p>` : ''}
       <p class="cast">導演 姜雯潔 · 主演 韓麗珠、李維怡、葉曉文</p>
       ${buy}
       <details>
