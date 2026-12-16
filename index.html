@@ -4,65 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>快要到達家了場次</title>
-<meta name="description" content="《快要到達家了》Almost Home 香港所有戲院場次，每格一場，每日更新。">
+<meta name="description" content="《快要到達家了》Almost Home 香港所有戲院場次。">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; }
   main { max-width: 720px; margin: 0 auto; padding: 16px 12px 40px; }
-  h1 { font-size: 26px; margin: 8px 4px 2px; }
-  .sub { color: #ccc; margin: 0 4px 14px; font-size: 14px; }
-  .panel { background: #fff; color: #000; border: 3px solid #fff; border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; }
-  .panel h2 { font-size: 18px; margin: 0 0 4px; }
-  .panel .datelabel { color: #555; font-size: 13px; margin-bottom: 8px; }
-  .empty { color: #555; padding: 6px 0 2px; }
-  .sched-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-top: 1px solid #e5e5e5; color: #000; text-decoration: none; }
-  .sched-row:first-of-type { border-top: none; }
-  .sched-row .time { font-weight: 700; font-size: 17px; min-width: 52px; }
-  .sched-row .where { flex: 1; }
-  .sched-row .meta { color: #555; font-size: 13px; text-align: right; white-space: nowrap; }
-  .past { opacity: .4; }
-  .next-badge { background: #000; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-  table.all { width: 100%; border-collapse: collapse; font-size: 14px; }
-  table.all th, table.all td { text-align: left; padding: 8px 4px; border-top: 1px solid #e5e5e5; vertical-align: top; }
-  table.all th { border-top: none; color: #555; font-size: 12px; font-weight: 600; }
-  table.all tr.soldout { opacity: .45; }
-  table.all tr.next-row td { background: #f2f2f2; }
-  table.all tr.clickable { cursor: pointer; }
-  .card { background: #fff; color: #000; border: 3px solid #fff; border-radius: 14px; overflow: hidden; margin: 0 0 16px; }
+  #updated { color: #ccc; font-size: 13px; margin: 0 4px 10px; }
+  .top-card { background: #fff; color: #000; border: 3px solid #fff; border-radius: 14px; overflow: hidden; margin: 0 0 14px; }
   .still-wrap { position: relative; aspect-ratio: 32 / 10; }
   .still-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
-  .tags { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
-  .tag { background: #fff; color: #000; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
-  .card-body { padding: 14px 16px 16px; }
-  .card h3 { margin: 0 0 8px; font-size: 20px; }
-  .line { margin: 4px 0; font-size: 15px; }
-  .cast { color: #444; font-size: 13px; margin: 8px 0 12px; }
-  .buy-btn { display: block; text-align: center; background: #000; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; padding: 12px; border-radius: 10px; }
-  .buy-btn.disabled { background: #999; pointer-events: none; }
-  details { margin-top: 12px; }
-  summary { cursor: pointer; font-weight: 600; }
-  details p { margin: 8px 0; font-size: 14px; line-height: 1.6; color: #222; }
+  .title-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 16px;
+    background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,0) 62%); color: #fff; }
+  .title-overlay h1 { font-size: 26px; margin: 0; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  .title-overlay p { margin: 2px 0 0; font-size: 14px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+  .top-body { padding: 6px 16px 10px; }
+  #film-btn { display: flex; align-items: center; justify-content: space-between; width: 100%;
+    background: #fff; color: #000; border: none; outline: none; box-shadow: none;
+    font: inherit; font-size: 16px; font-weight: 600; padding: 6px 0; cursor: pointer;
+    -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+  #film-btn:focus, #film-btn:active { border: none; outline: none; box-shadow: none; }
+  #film-btn .chev { transition: transform .2s; }
+  #film-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  #film-data { padding: 4px 0 8px; }
+  #film-data p { margin: 6px 0; font-size: 14px; line-height: 1.6; color: #222; }
+  .panel { background: #fff; color: #000; border: 3px solid #fff; border-radius: 14px; padding: 14px 16px; margin: 0 0 14px; }
+  .panel h2 { font-size: 18px; margin: 0 0 10px; }
+  .empty { color: #555; padding: 2px 0; }
+  .show-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 8px;
+    border: none; border-radius: 10px; text-decoration: none; }
+  .show-row:last-child { margin-bottom: 0; }
+  .show-row .when { min-width: 96px; line-height: 1.35; }
+  .show-row .date { display: block; font-size: 13px; font-weight: 600; }
+  .show-row .time { display: block; font-weight: 700; font-size: 17px; }
+  .show-row .where { flex: 1; font-size: 15px; line-height: 1.45; }
+  .show-row .sharing { font-weight: 700; font-size: 13px; }
+  .show-row .meta { font-size: 13px; text-align: right; white-space: nowrap; line-height: 1.5; }
+  .seat-plenty { background: #fff; color: #000; }
+  .seat-ok { background: #ffd60a; color: #000; }
+  .seat-few { background: #ff9500; color: #000; }
+  .seat-last { background: #e0231c; color: #fff; }
+  .seat-full { background: #000; color: #fff; }
   footer { color: #aaa; font-size: 13px; line-height: 1.7; padding: 4px; }
   footer a { color: #ddd; }
-  #error { display: none; background: #fff; color: #000; border-radius: 14px; padding: 16px; }
+  #error { display: none; background: #fff; color: #000; border-radius: 14px; padding: 16px; margin: 0 0 14px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>快要到達家了場次</h1>
-  <p class="sub">香港所有戲院 · Almost Home · 每格一場</p>
+  <p id="updated">資料更新於…</p>
+  <section class="top-card">
+    <div class="still-wrap">
+      <img src="still.jpg" alt="《快要到達家了》電影劇照">
+      <div class="title-overlay">
+        <h1>《快要到達家了》</h1>
+        <p>Almost Home · 香港所有戲院場次</p>
+      </div>
+    </div>
+    <div class="top-body">
+      <button id="film-btn" type="button" aria-expanded="false" aria-controls="film-data">
+        <span>電影資料</span><span class="chev">▾</span>
+      </button>
+      <div id="film-data" hidden>
+        <p>導演：姜雯潔</p>
+        <p>主演：韓麗珠、李維怡、葉曉文</p>
+        <p>紀錄片 · I級 · 96分鐘 · 粵語（中、英文字幕）</p>
+        <p>上映日：2026年12月18日</p>
+        <p>對於寫作者而言，「家」是什麼？</p>
+        <p>韓麗珠與白果貓共居，「家」是反覆遷移中又反覆抓緊不放的念頭；李維怡在深水埗經營街邊小店「半杯寮」，「家」是原本素不相識的人持續形成的社區聯結；葉曉文搬入偏遠的客家村荔枝窩，從野生動植物身上獲得療癒，「家」是與造物者同遊。</p>
+        <p>但當原本的家不復存在，人們還能走向哪裡？三位作家如同大樹，在持續變動的香港生根，從未離開。《快要到達家了》記錄她們書寫與生活的日常。她們仍在途中。</p>
+        <p>圖片：電影劇照（M+／高先電影有限公司提供）</p>
+      </div>
+    </div>
+  </section>
   <div id="error">載入唔到場次資料，請稍後再試。</div>
   <div id="app"></div>
-  <footer id="footer"></footer>
+  <footer>資料來源：<a href="https://wmoov.com/movie/showtimes/74083" target="_blank" rel="noopener">WMOOV 香港電影場次</a></footer>
 </main>
 <script>
-const SYNOPSIS = [
-  '對於寫作者而言，「家」是什麼？',
-  '韓麗珠與白果貓共居，「家」是反覆遷移中又反覆抓緊不放的念頭；李維怡在深水埗經營街邊小店「半杯寮」，「家」是原本素不相識的人持續形成的社區聯結；葉曉文搬入偏遠的客家村荔枝窩，從野生動植物身上獲得療癒，「家」是與造物者同遊。',
-  '但當原本的家不復存在，人們還能走向哪裡？三位作家如同大樹，在持續變動的香港生根，從未離開。《快要到達家了》記錄她們書寫與生活的日常。她們仍在途中。'
-];
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // 而家香港時間，格式 YYYY-MM-DD HH:MM，方便直接同場次字串比較
@@ -71,119 +90,65 @@ function nowHKT() {
     timeZone: 'Asia/Hong_Kong', hour12: false,
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
   }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, stamp: `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}` };
-}
-function addDays(iso, n) {
-  const d = new Date(iso + 'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
 function weekday(iso) { return WEEKDAYS[new Date(iso + 'T12:00:00Z').getUTCDay()]; }
 function dateLabel(iso) {
   const [, m, d] = iso.split('-');
   return `${Number(m)}月${Number(d)}日（${weekday(iso)}）`;
 }
+function updatedLabel(iso) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Hong_Kong', hour12: false,
+    year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit'
+  }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+  const hour = Number(p.hour) % 24;
+  const ampm = hour < 12 ? '上午' : '下午';
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `資料更新於 ${p.year}年${p.month}月${p.day}日 ${ampm}${h12}:${p.minute}`;
+}
 const showStamp = s => `${s.date} ${s.time}`;
 const priceLabel = s => s.price != null ? `HK$${s.price}` : '';
-const seatLabel = s => String(s.seatLabel ?? '').replace(/^座位/, '');
+const seatWord = s => String(s.seatLabel ?? '').replace(/^座位/, '');
+const SEAT_CLASS = { '大量': 'seat-plenty', '一般': 'seat-ok', '小量': 'seat-few', '極小': 'seat-last', '滿座': 'seat-full' };
 
-function schedulePanel(heading, dateISO, shows, now, nextKey) {
-  const rows = shows.filter(s => s.date === dateISO);
-  let inner = `<h2>${heading}</h2><div class="datelabel">${dateLabel(dateISO)}</div>`;
-  if (!rows.length) {
-    inner += `<div class="empty">${heading.startsWith('今日') ? '今日場次已完' : '聽日暫時未有場次'}</div>`;
-  } else {
-    inner += rows.map(s => {
-      const past = showStamp(s) <= now.stamp;
-      const isNext = showStamp(s) + s.cinema === nextKey;
-      const content = `<span class="time">${esc(s.time)}</span>
-        <span class="where">${esc(s.cinema)}${s.sharing ? '（分享場）' : ''}${isNext ? ' <span class="next-badge">下一場</span>' : ''}${s.soldOut ? '（滿座）' : ''}</span>
-        <span class="meta">${esc(s.house)} · ${priceLabel(s)}</span>`;
-      const cls = 'sched-row' + (past ? ' past' : '');
-      return (!past && !s.soldOut && s.ticketUrl)
-        ? `<a class="${cls}" href="${esc(s.ticketUrl)}" target="_blank" rel="noopener">${content}</a>`
-        : `<div class="${cls}">${content}</div>`;
-    }).join('');
-  }
-  return `<section class="panel">${inner}</section>`;
+function showRow(s) {
+  const seat = s.soldOut ? '滿座' : seatWord(s);
+  const cls = 'show-row ' + (SEAT_CLASS[seat] || 'seat-plenty');
+  const content = `<span class="when"><span class="date">${dateLabel(s.date)}</span><span class="time">${esc(s.time)}</span></span>
+    <span class="where">${esc(s.cinema)}${s.house ? ' · ' + esc(s.house) : ''} · 2D${s.sharing ? `<br><span class="sharing">分享場 · ${esc(s.sharing)}</span>` : ''}</span>
+    <span class="meta">${priceLabel(s)}<br>${esc(seat || '—')}</span>`;
+  return (!s.soldOut && s.ticketUrl)
+    ? `<a class="${cls}" href="${esc(s.ticketUrl)}" target="_blank" rel="noopener">${content}</a>`
+    : `<div class="${cls}">${content}</div>`;
 }
 
-function allTable(upcoming, nextKey) {
-  let inner = '<h2>全部場次表</h2>';
-  if (!upcoming.length) return `<section class="panel">${inner}<div class="empty">暫時未有場次</div></section>`;
-  inner += `<table class="all"><thead><tr>
-    <th>日期</th><th>時間</th><th>戲院</th><th>票價</th><th>座位</th>
-    </tr></thead><tbody>` + upcoming.map(s => {
-      const isNext = showStamp(s) + s.cinema === nextKey;
-      const clickable = !s.soldOut && s.ticketUrl;
-      return `<tr class="${s.soldOut ? 'soldout' : ''}${isNext ? ' next-row' : ''}${clickable ? ' clickable' : ''}"${clickable ? ` data-ticket="${esc(s.ticketUrl)}"` : ''}>
-        <td>${dateLabel(s.date)}${isNext ? '<br><span class="next-badge">下一場</span>' : ''}</td>
-        <td><strong>${esc(s.time)}</strong></td>
-        <td>${esc(s.cinema)}<br><span style="color:#555">${esc(s.house)}</span>${s.sharing ? `<br><strong>分享場</strong><br><span style="color:#555">${esc(s.sharing)}</span>` : ''}</td>
-        <td>${priceLabel(s)}</td>
-        <td>${esc(seatLabel(s))}</td></tr>`;
-    }).join('') + '</tbody></table>';
-  return `<section class="panel">${inner}</section>`;
+function render(upcoming) {
+  document.getElementById('app').innerHTML = upcoming.length
+    ? `<section class="panel"><h2>全部場次</h2>${upcoming.map(showRow).join('')}</section>`
+    : '<section class="panel"><div class="empty">暫時未有嚟緊嘅場次</div></section>';
 }
 
-function card(s, now) {
-  const rel = s.date === now.date ? '今日 ' : (s.date === addDays(now.date, 1) ? '聽日 ' : '');
-  const sale = s.soldOut ? `滿座 · ${priceLabel(s)}`
-    : `售票中 · ${priceLabel(s)}${seatLabel(s) ? ' · ' + esc(seatLabel(s)) : ''}`;
-  const buy = s.soldOut
-    ? '<span class="buy-btn disabled">滿座</span>'
-    : (s.ticketUrl ? `<a class="buy-btn" href="${esc(s.ticketUrl)}" target="_blank" rel="noopener">買飛</a>` : '');
-  return `<article class="card">
-    <div class="still-wrap">
-      <img src="still.jpg" alt="《快要到達家了》電影劇照">
-      <div class="tags"><span class="tag">${esc(s.cinemaTag || s.cinema)}</span><span class="tag">${s.soldOut ? '滿座' : esc(s.status)}</span>${s.sharing ? '<span class="tag">分享場</span>' : ''}</div>
-    </div>
-    <div class="card-body">
-      <h3>${dateLabel(s.date)} ${esc(s.time)}</h3>
-      <p class="line">📅 幾時：${rel}${dateLabel(s.date)} ${esc(s.time)} · ${esc(s.house)} · 2D</p>
-      <p class="line">📍 邊度：${esc(s.cinema)}${s.area ? ' · ' + esc(s.area) : ''}</p>
-      <p class="line">🎟️ 賣飛：${sale}</p>
-      ${s.sharing ? `<p class="line">🎤 分享：映後分享 · ${esc(s.sharing)}</p>` : ''}
-      <p class="cast">導演 姜雯潔 · 主演 韓麗珠、李維怡、葉曉文</p>
-      ${buy}
-      <details>
-        <summary>睇詳情</summary>
-        <p>紀錄片 · I級 · 96分鐘 · 粵語（中、英文字幕）</p>
-        ${SYNOPSIS.map(p => `<p>${esc(p)}</p>`).join('')}
-        ${s.address ? `<p>地址：${esc(s.address)}</p>` : ''}
-        <p>圖片：電影劇照（M+／高先電影有限公司提供）</p>
-      </details>
-    </div>
-  </article>`;
-}
+document.getElementById('film-btn').addEventListener('click', () => {
+  const btn = document.getElementById('film-btn');
+  const box = document.getElementById('film-data');
+  const open = box.hidden;
+  box.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+});
 
 async function main() {
-  const res = await fetch('data.json', { cache: 'no-store' });
+  const res = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
   if (!res.ok) throw new Error('data.json ' + res.status);
   const data = await res.json();
-  const shows = [...data.shows].sort((a, b) => showStamp(a).localeCompare(showStamp(b)));
+  if (data.updatedAt) document.getElementById('updated').textContent = updatedLabel(data.updatedAt);
+
   const now = nowHKT();
-  const upcoming = shows.filter(s => showStamp(s) > now.stamp);
-  const next = upcoming[0];
-  const nextKey = next ? showStamp(next) + next.cinema : '';
+  const upcoming = [...data.shows]
+    .sort((a, b) => showStamp(a).localeCompare(showStamp(b)))
+    .filter(s => showStamp(s) > now);
 
-  document.getElementById('app').innerHTML =
-    schedulePanel('今日上畫時間表', now.date, shows, now, nextKey) +
-    schedulePanel('聽日上畫時間表', addDays(now.date, 1), shows, now, nextKey) +
-    allTable(upcoming, nextKey) +
-    (upcoming.length ? upcoming.map(s => card(s, now)).join('')
-                     : '<section class="panel"><div class="empty">暫時未有嚟緊嘅場次</div></section>');
-
-  document.querySelectorAll('tr.clickable').forEach(row => {
-    row.addEventListener('click', () => window.open(row.dataset.ticket, '_blank', 'noopener'));
-  });
-
-  const cinemas = new Set(upcoming.map(s => s.cinema)).size;
-  document.getElementById('footer').innerHTML =
-    `全港 ${cinemas} 間戲院 · 共 ${upcoming.length} 場<br>` +
-    `資料來源：<a href="https://wmoov.com/movie/showtimes/74083" target="_blank" rel="noopener">WMOOV 香港電影場次</a>，每5分鐘更新<br>` +
-    (data.updatedAt ? `最後更新：${esc(data.updatedAt.replace('T', ' ').slice(0, 16))}<br>` : '') +
-    '票價同座位情況以官方售票頁為準。';
+  render(upcoming);
 }
 
 main().catch(() => { document.getElementById('error').style.display = 'block'; });
