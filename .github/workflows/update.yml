@@ -2,8 +2,11 @@ name: 每日更新場次
 
 on:
   schedule:
-    # 01:05 UTC = 09:05 HKT
-    - cron: '5 1 * * *'
+    # HKT 09:00 / 10:00 / 12:00 / 14:00 = UTC 01:00 / 02:00 / 04:00 / 06:00
+    - cron: '0 1 * * *'
+    - cron: '0 2 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
