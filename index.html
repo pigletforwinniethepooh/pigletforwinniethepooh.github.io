@@ -28,8 +28,6 @@
   table.all tr.soldout { opacity: .45; }
   table.all tr.next-row td { background: #f2f2f2; }
   table.all tr.clickable { cursor: pointer; }
-  .week-title { font-size: 15px; font-weight: 700; margin: 16px 0 2px; }
-  .week-title:first-of-type { margin-top: 8px; }
   .card { background: #fff; color: #000; border: 3px solid #fff; border-radius: 14px; overflow: hidden; margin: 0 0 16px; }
   .still-wrap { position: relative; aspect-ratio: 32 / 10; }
   .still-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: block; }
@@ -86,14 +84,6 @@ function dateLabel(iso) {
   return `${Number(m)}月${Number(d)}日（${weekday(iso)}）`;
 }
 const showStamp = s => `${s.date} ${s.time}`;
-// 星期一至日為一星期：搵嗰日所屬星期嘅星期一
-function mondayOf(iso) {
-  const d = new Date(iso + 'T12:00:00Z');
-  const dow = d.getUTCDay(); // 0=日
-  d.setUTCDate(d.getUTCDate() - ((dow + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
-const weekLabel = mon => `${dateLabel(mon)} 至 ${dateLabel(addDays(mon, 6))}`;
 const priceLabel = s => s.price != null ? `HK$${s.price}` : '';
 const seatLabel = s => String(s.seatLabel ?? '').replace(/^座位/, '');
 
@@ -121,18 +111,9 @@ function schedulePanel(heading, dateISO, shows, now, nextKey) {
 function allTable(upcoming, nextKey) {
   let inner = '<h2>全部場次表</h2>';
   if (!upcoming.length) return `<section class="panel">${inner}<div class="empty">暫時未有場次</div></section>`;
-  // 每星期（星期一至日）一組，有場嘅星期先顯示
-  const weeks = new Map();
-  for (const s of upcoming) {
-    const mon = mondayOf(s.date);
-    if (!weeks.has(mon)) weeks.set(mon, []);
-    weeks.get(mon).push(s);
-  }
-  for (const [mon, rows] of [...weeks.entries()].sort()) {
-    inner += `<div class="week-title">${weekLabel(mon)}</div>
-    <table class="all"><thead><tr>
+  inner += `<table class="all"><thead><tr>
     <th>日期</th><th>時間</th><th>戲院</th><th>票價</th><th>座位</th>
-    </tr></thead><tbody>` + rows.map(s => {
+    </tr></thead><tbody>` + upcoming.map(s => {
       const isNext = showStamp(s) + s.cinema === nextKey;
       const clickable = !s.soldOut && s.ticketUrl;
       return `<tr class="${s.soldOut ? 'soldout' : ''}${isNext ? ' next-row' : ''}${clickable ? ' clickable' : ''}"${clickable ? ` data-ticket="${esc(s.ticketUrl)}"` : ''}>
@@ -142,7 +123,6 @@ function allTable(upcoming, nextKey) {
         <td>${priceLabel(s)}</td>
         <td>${esc(seatLabel(s))}</td></tr>`;
     }).join('') + '</tbody></table>';
-  }
   return `<section class="panel">${inner}</section>`;
 }
 
