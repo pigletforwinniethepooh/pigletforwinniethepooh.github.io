@@ -21,6 +21,17 @@ const CINEMAS = [
   { match: /百老匯\s*電影中心|電影中心/, cinema: '百老匯電影中心', cinemaTag: '電影中心', area: '油麻地', address: '九龍油麻地眾坊街3號駿發花園' },
 ];
 
+// 映後分享場（WMOOV 場次表冇呢個資料，要人手對官方公佈）。
+// 來源：高先電影有限公司 IG @goldenscenehk 2026-12-12 公佈【12.17-20 映後分享場】
+// https://www.instagram.com/p/Dg4ErlDT0N6/
+// 之後有新分享場公佈，喺呢度加一行（日期 時間 戲院 → 嘉賓），更新時會自動標返。
+const SHARING = {
+  '2026-12-17 19:20 高先電影院': '姜雯潔',
+  '2026-12-18 21:30 高先電影院': '文念中、姜雯潔',
+  '2026-12-19 19:00 高先電影院': '姜雯潔、李維怡、葉曉文',
+  '2026-12-20 15:00 高先電影院': '姜雯潔',
+};
+
 function todayHKT() {
   // en-CA 格式係 YYYY-MM-DD
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
@@ -96,7 +107,8 @@ function parseDay(html, dateISO, todayISO) {
     const status = date < RELEASE_DATE ? '優先場'
       : (todayISO < RELEASE_DATE ? '預售中' : '售票中');
 
-    shows.push({ date, time, cinema, cinemaTag, area, address, house, price, seatLabel, soldOut, status, ticketUrl });
+    const sharing = SHARING[`${date} ${time} ${cinema}`] || '';
+    shows.push({ date, time, cinema, cinemaTag, area, address, house, price, seatLabel, soldOut, status, sharing, ticketUrl });
   }
   return shows;
 }
