@@ -1,24 +1,9 @@
 {
   "title": "快要到達家了",
   "englishTitle": "Almost Home",
-  "updatedAt": "2026-12-18T18:45:03+08:00",
+  "updatedAt": "2026-12-18T19:41:01+08:00",
   "source": "WMOOV 香港電影場次 (https://wmoov.com/movie/showtimes/74083)",
   "shows": [
-    {
-      "date": "2026-12-18",
-      "time": "19:00",
-      "cinema": "百老匯電影中心",
-      "cinemaTag": "電影中心",
-      "area": "油麻地",
-      "address": "九龍油麻地眾坊街3號駿發花園",
-      "house": "3院",
-      "price": 100,
-      "seatLabel": "座位小量",
-      "soldOut": false,
-      "status": "售票中",
-      "sharing": "",
-      "ticketUrl": "https://www.cinema.com.hk/hk/show/202827"
-    },
     {
       "date": "2026-12-18",
       "time": "21:30",
