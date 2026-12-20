@@ -1,24 +1,9 @@
 {
   "title": "快要到達家了",
   "englishTitle": "Almost Home",
-  "updatedAt": "2026-12-20T14:52:11+08:00",
+  "updatedAt": "2026-12-20T15:51:07+08:00",
   "source": "WMOOV 香港電影場次 (https://wmoov.com/movie/showtimes/74083)",
   "shows": [
-    {
-      "date": "2026-12-20",
-      "time": "15:00",
-      "cinema": "高先電影院",
-      "cinemaTag": "高先",
-      "area": "堅尼地城",
-      "address": "堅尼地城吉席街二號",
-      "house": "2院",
-      "price": 100,
-      "seatLabel": "座位極小",
-      "soldOut": false,
-      "status": "售票中",
-      "sharing": "姜雯潔",
-      "ticketUrl": "https://ticket.movie6.com/gsc/b4f72fb7-1b03-42ea-9245-faa8e694aaf9/none/seat"
-    },
     {
       "date": "2026-12-21",
       "time": "19:30",
