@@ -1,7 +1,7 @@
 {
   "title": "快要到達家了",
   "englishTitle": "Almost Home",
-  "updatedAt": "2026-12-24T12:54:49+08:00",
+  "updatedAt": "2026-12-24T18:54:24+08:00",
   "source": "WMOOV 香港電影場次 (https://wmoov.com/movie/showtimes/74083)",
   "shows": [
     {
@@ -13,7 +13,7 @@
       "address": "堅尼地城吉席街二號",
       "house": "2院",
       "price": 100,
-      "seatLabel": "座位小量",
+      "seatLabel": "座位極小",
       "soldOut": false,
       "status": "售票中",
       "sharing": "",
@@ -133,7 +133,7 @@
       "address": "堅尼地城吉席街二號",
       "house": "3院",
       "price": 100,
-      "seatLabel": "座位大量",
+      "seatLabel": "座位一般",
       "soldOut": false,
       "status": "售票中",
       "sharing": "",
