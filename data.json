@@ -1,7 +1,7 @@
 {
   "title": "快要到達家了",
   "englishTitle": "Almost Home",
-  "updatedAt": "2026-12-28T18:01:47+08:00",
+  "updatedAt": "2026-12-28T18:56:29+08:00",
   "source": "WMOOV 香港電影場次 (https://wmoov.com/movie/showtimes/74083)",
   "shows": [
     {
@@ -13,7 +13,7 @@
       "address": "堅尼地城吉席街二號",
       "house": "3院",
       "price": 100,
-      "seatLabel": "座位一般",
+      "seatLabel": "座位大量",
       "soldOut": false,
       "status": "售票中",
       "sharing": "",
@@ -198,6 +198,66 @@
       "status": "售票中",
       "sharing": "",
       "ticketUrl": "https://ticket.movie6.com/gsc/972a2c38-b823-4ae7-b6c6-ec4b9501b51f/none/seat"
+    },
+    {
+      "date": "2027-01-07",
+      "time": "17:05",
+      "cinema": "高先電影院",
+      "cinemaTag": "高先",
+      "area": "堅尼地城",
+      "address": "堅尼地城吉席街二號",
+      "house": "4院",
+      "price": 50,
+      "seatLabel": "座位大量",
+      "soldOut": false,
+      "status": "售票中",
+      "sharing": "",
+      "ticketUrl": "https://ticket.movie6.com/gsc/553c91ed-bdee-415b-a1db-738029d42eb2/none/seat"
+    },
+    {
+      "date": "2027-01-07",
+      "time": "21:25",
+      "cinema": "高先電影院",
+      "cinemaTag": "高先",
+      "area": "堅尼地城",
+      "address": "堅尼地城吉席街二號",
+      "house": "1院",
+      "price": 100,
+      "seatLabel": "座位大量",
+      "soldOut": false,
+      "status": "售票中",
+      "sharing": "",
+      "ticketUrl": "https://ticket.movie6.com/gsc/d7266bb1-403a-4623-b3be-85442c5ded4b/none/seat"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "16:55",
+      "cinema": "高先電影院",
+      "cinemaTag": "高先",
+      "area": "堅尼地城",
+      "address": "堅尼地城吉席街二號",
+      "house": "4院",
+      "price": 50,
+      "seatLabel": "座位大量",
+      "soldOut": false,
+      "status": "售票中",
+      "sharing": "",
+      "ticketUrl": "https://ticket.movie6.com/gsc/58adb091-82fc-45c6-a841-40bb813a0b38/none/seat"
+    },
+    {
+      "date": "2027-01-08",
+      "time": "21:25",
+      "cinema": "高先電影院",
+      "cinemaTag": "高先",
+      "area": "堅尼地城",
+      "address": "堅尼地城吉席街二號",
+      "house": "1院",
+      "price": 100,
+      "seatLabel": "座位大量",
+      "soldOut": false,
+      "status": "售票中",
+      "sharing": "",
+      "ticketUrl": "https://ticket.movie6.com/gsc/dadc32c1-ba3b-4764-86b0-bd212915902e/none/seat"
     }
   ]
 }
